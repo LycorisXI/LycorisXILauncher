@@ -31,6 +31,8 @@ namespace LycorisXILauncher
         [DataMember(Name = "id")] public string Id { get; set; } = "";
         /// <summary>iniフォルダの中のファイル名（Store.EnsureIniが決める）</summary>
         [DataMember(Name = "ini", EmitDefaultValue = false)] public string? Ini { get; set; }
+        /// <summary>表示言語が「既定」のときに、ランチャーがiniに書いた値。iniの値がこれと違えば、利用者が選んだもの</summary>
+        [DataMember(Name = "auto_language", EmitDefaultValue = false)] public string? AutoLanguage { get; set; }
         [DataMember(Name = "name")] public string? Name { get; set; }
         [DataMember(Name = "server")] public string? Server { get; set; }
         [DataMember(Name = "user")] public string? User { get; set; }

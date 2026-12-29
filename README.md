@@ -9,6 +9,8 @@ VanaCoreを使ってプライベートサーバに接続するためのWindows�
 3. 「共通設定」で、クライアントのリージョン、PlayOnlineとFFXIのフォルダを確認します。
 4. アカウントを追加し、接続先とログイン情報を入力して「起動」を押します。複数のアカウントを続けて起動できます。
 
+アカウントが2つ以上あるときは、一覧の右上の上下のボタンで、選択中のアカウントの順番を変えられます。
+
 アカウントごとの設定:
 
 | タブ | 内容 | iniのキー |
@@ -17,6 +19,8 @@ VanaCoreを使ってプライベートサーバに接続するためのWindows�
 | ゲーム設定 | 表示言語、FFXI Configにあたる設定 | `[language] playonline`、`[ffxi]` |
 | VanaCore | レンダラー、VSync、最大FPS（通常・カットシーン・非アクティブ時）、FPS表示、個別のboot.txt | `[graphics] renderer`・`vsync`、`[client] fps.max`・`fps.cutscene`・`fps.background`・`fps.display`、`[addons] boot` |
 | Pivot | 使用の有無、DATファイルの格納フォルダ、使うフォルダと優先順位 | `[pivot] enabled`・`rootfolder`、`[pivot.order]` |
+
+「ゲームの表示言語」が「既定」のときは、「共通設定」のリージョンが日本版なら日本語、それ以外なら英語になります。iniに値がないとVanaCoreはPCのレジストリに関係なく英語にするため、ランチャーが実際の言語をiniに書きます。
 
 「個別のboot.txtを使用する」には、`scripts` フォルダのファイル名を指定します。空欄なら `scripts\boot.txt` です。ないファイル名を入力すると、`boot.txt` を複製して作ります。指定した後は、ゲーム内でのアドオンの追加や削除もそのファイルに記録されます。既定に戻しても、作ったファイルは残ります。
 

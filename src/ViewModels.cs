@@ -113,7 +113,36 @@ namespace LycorisXILauncher
             Ini.Write(ini, "client", "pol", _main.PolFolder);
             Ini.Write(ini, "client", "ffxi", _main.FfxiFolder);
             Ini.Write(ini, "client", "bootloader", Bootloader);
+            if (ReadValue(ini, LanguageSection, LanguageKey) is "" or "0")
+                WriteValue(ini, LanguageSection, LanguageKey, "");
             return ini;
+        }
+
+        // 表示言語の「既定」だけは、空にせず実際の言語を書く。iniに値がないと、VanaCoreはPCのレジストリを見ずに英語にするため
+        // （src\core\registry_stand_in.h）。「既定」で書いた値かどうかは、AutoLanguageで見分ける
+        public const string LanguageSection = "language";
+        public const string LanguageKey = "playonline";
+
+        private string ReadValue(string ini, string section, string key)
+        {
+            var value = Ini.Read(ini, section, key);
+            return section == LanguageSection && key == LanguageKey && value == Data.AutoLanguage ? "" : value;
+        }
+
+        private void WriteValue(string ini, string section, string key, string value)
+        {
+            if (section == LanguageSection && key == LanguageKey)
+            {
+                var auto = value == "" ? _main.ClientLanguage : null;
+                Ini.Write(ini, section, key, auto ?? value);
+                if (Data.AutoLanguage != auto)
+                {
+                    Data.AutoLanguage = auto;
+                    _main.SaveSoon();
+                }
+            }
+            else
+                Ini.Write(ini, section, key, value);
         }
 
         public void SyncIni()
@@ -140,7 +169,7 @@ namespace LycorisXILauncher
                 foreach (var item in groups.SelectMany(g => g.Items))
                 {
                     item.Writer = WriteSetting;
-                    item.Load(Ini.Read(path, item.Section, item.Key));
+                    item.Load(ReadValue(path, item.Section, item.Key));
                 }
                 Groups = groups;
             });
@@ -150,7 +179,7 @@ namespace LycorisXILauncher
         {
             try
             {
-                Ini.Write(EnsureIni(), item.Section, item.Key, value);
+                WriteValue(EnsureIni(), item.Section, item.Key, value);
                 return null;
             }
             catch (Exception e) when (MainVm.IsFileProblem(e))
@@ -177,7 +206,7 @@ namespace LycorisXILauncher
             {
                 var path = EnsureIni();
                 foreach (var (section, key, value) in values)
-                    Ini.Write(path, section, key, value);
+                    WriteValue(path, section, key, value);
             });
             LoadGroups(_groups!);
         }
@@ -335,6 +364,7 @@ namespace LycorisXILauncher
             {
                 _selected = value;
                 Raise();
+                RaiseOrder();
                 if (value != null)
                 {
                     _config.LastAccount = value.Data.Id;
@@ -353,6 +383,35 @@ namespace LycorisXILauncher
             Raise(nameof(HasAccounts));
             Selected = account;
             return account;
+        }
+
+        // --- 並べ替え ---
+
+        private int SelectedAt => _selected == null ? -1 : Accounts.IndexOf(_selected);
+        public bool CanSort => Accounts.Count > 1;
+        public bool CanMoveUp => SelectedAt > 0;
+        public bool CanMoveDown => SelectedAt >= 0 && SelectedAt < Accounts.Count - 1;
+
+        /// <summary>選択中のアカウントを、一覧の中で上（-1）か下（1）に動かす。</summary>
+        public void MoveSelected(int by)
+        {
+            var from = SelectedAt;
+            var to = from + by;
+            if (from < 0 || to < 0 || to >= Accounts.Count)
+                return;
+            Accounts.Move(from, to);
+            var data = _config.Accounts![from];
+            _config.Accounts.RemoveAt(from);
+            _config.Accounts.Insert(to, data);
+            RaiseOrder();
+            SaveSoon();
+        }
+
+        private void RaiseOrder()
+        {
+            Raise(nameof(CanSort));
+            Raise(nameof(CanMoveUp));
+            Raise(nameof(CanMoveDown));
         }
 
         public void DeleteAccount(AccountVm account)
@@ -382,6 +441,9 @@ namespace LycorisXILauncher
             get => Regions.First(r => r.Value == _config.Region);
             set { if (value != null) { _config.Region = value.Value; Refresh(); SyncInis(); SaveSoon(); } }
         }
+
+        /// <summary>クライアントの地域に合わせた表示言語（[language] playonlineの値）: 日本版は日本語、それ以外は英語</summary>
+        public string ClientLanguage => _config.Region == "JP" ? "1" : "2";
 
         public string PolFolder
         {

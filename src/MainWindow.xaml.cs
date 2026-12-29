@@ -133,6 +133,19 @@ namespace LycorisXILauncher
             Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() => ServerBox.Focus()));
         }
 
+        private void AccountUp(object sender, RoutedEventArgs e) => MoveAccount(-1);
+        private void AccountDown(object sender, RoutedEventArgs e) => MoveAccount(1);
+
+        private void MoveAccount(int by)
+        {
+            _vm.MoveSelected(by);
+            if (_vm.Selected != null)
+                AccountList.ScrollIntoView(_vm.Selected);
+            // 端に着いて押せなくなったら、キーボードで続けられるように反対のボタンへフォーカスを移す
+            var (same, other) = by < 0 ? (AccountUpButton, AccountDownButton) : (AccountDownButton, AccountUpButton);
+            (same.IsEnabled ? same : other).Focus();
+        }
+
         private void PasswordEdited(object sender, RoutedEventArgs e)
         {
             if (!_showingPassword)

@@ -129,6 +129,15 @@
         <Button DockPanel.Dock="Right" Style="{StaticResource Quiet}" Width="32" Height="32" Padding="0" IsEnabled="{Binding Updater.IsInstalled}" Click="AddAccount" ToolTip="アカウントを追加" AutomationProperties.Name="アカウントを追加">
           <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" />
         </Button>
+        <!-- 選択中のアカウントの並べ替え（2つ以上あるとき） -->
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Visibility="{Binding CanSort, Converter={StaticResource Show}}">
+          <Button x:Name="AccountUpButton" Style="{StaticResource Quiet}" Width="32" Height="32" Padding="0" IsEnabled="{Binding CanMoveUp}" Click="AccountUp" ToolTip="選択中のアカウントを上に移動" AutomationProperties.Name="選択中のアカウントを上に移動">
+            <TextBlock Style="{StaticResource Icon}" Text="&#xE70E;" FontSize="12" />
+          </Button>
+          <Button x:Name="AccountDownButton" Style="{StaticResource Quiet}" Width="32" Height="32" Padding="0" IsEnabled="{Binding CanMoveDown}" Click="AccountDown" ToolTip="選択中のアカウントを下に移動" AutomationProperties.Name="選択中のアカウントを下に移動">
+            <TextBlock Style="{StaticResource Icon}" Text="&#xE70D;" FontSize="12" />
+          </Button>
+        </StackPanel>
         <TextBlock Text="アカウント" Foreground="{StaticResource Dim}" FontSize="13" VerticalAlignment="Center" />
       </DockPanel>
       <ListBox x:Name="AccountList" ItemsSource="{Binding Accounts}" SelectedItem="{Binding Selected}" Background="Transparent" BorderThickness="0" Padding="0"

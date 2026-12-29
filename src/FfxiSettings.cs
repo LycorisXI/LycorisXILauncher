@@ -229,8 +229,8 @@ namespace LycorisXILauncher
             return new List<SettingGroup>
             {
                 new SettingGroup("言語",
-                    new ChoiceItem("playonline", "ゲームの表示言語", "起動したときにゲーム内で使う言語です。", "クライアントの設定に従う", false, new[]
-                        { new Choice("1", "日本語"), new Choice("2", "英語") }, s => s == "0" ? "" : s) { Section = "language" }),
+                    new ChoiceItem(AccountVm.LanguageKey, "ゲームの表示言語", "起動したときにゲーム内で使う言語です。既定では、共通設定のリージョンが日本版なら日本語、それ以外なら英語になります。", "クライアントに合わせる", false, new[]
+                        { new Choice("1", "日本語"), new Choice("2", "英語") }, s => s == "0" ? "" : s) { Section = AccountVm.LanguageSection }),
                 new SettingGroup("画面",
                     new ChoiceItem("mode", "ウィンドウモード", "ゲーム画面の表示方法です。", "ボーダーレスフルスクリーン", true, new[]
                     {

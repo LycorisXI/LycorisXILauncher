@@ -50,6 +50,8 @@ FFXIがProgram Filesの下にあると、管理者として実行しない限り
 
 .NET SDKを入れて `build.bat` を実行すると、`dist\LycorisXILauncher.exe` ができます。
 
+GitHubの `main` または `master` にpushすると、GitHub Actionsが自動でビルドし、`LycorisXILauncher.exe` をReleasesに公開します（`.github\workflows\release.yml`）。タグは `v0.1.0-build.12` のように、`LycorisXILauncher.csproj` の `Version` と実行番号から付きます。版を上げるときは `Version` を変えます。
+
 ## 作成するファイル（exeと同じフォルダ）
 
 | ファイル | 内容 |
